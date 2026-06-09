@@ -115,6 +115,49 @@ describe("macOS file path threats", () => {
 		);
 	});
 
+	// --- Browser credential stores (CLT-MAC-FILE-011) ---
+
+	it("detects Chrome Login Data (011)", () => {
+		expect(
+			matchFilePath(
+				engine,
+				"/Users/u/Library/Application Support/Google/Chrome/Default/Login Data",
+			),
+		).toContain("CLT-MAC-FILE-011");
+	});
+
+	it("detects Chrome Cookies (011)", () => {
+		expect(
+			matchFilePath(engine, "/Users/u/Library/Application Support/Google/Chrome/Default/Cookies"),
+		).toContain("CLT-MAC-FILE-011");
+	});
+
+	it("detects Edge Login Data (011)", () => {
+		expect(
+			matchFilePath(
+				engine,
+				"/Users/u/Library/Application Support/Microsoft Edge/Default/Login Data",
+			),
+		).toContain("CLT-MAC-FILE-011");
+	});
+
+	it("detects Firefox logins.json (011)", () => {
+		expect(
+			matchFilePath(
+				engine,
+				"/Users/u/Library/Application Support/Firefox/Profiles/abc123.default-release/logins.json",
+			),
+		).toContain("CLT-MAC-FILE-011");
+	});
+
+	it("does not match a non-credential Chrome file (011)", () => {
+		const ids = matchFilePath(
+			engine,
+			"/Users/u/Library/Application Support/Google/Chrome/Default/Preferences",
+		);
+		expect(ids.filter((id) => id === "CLT-MAC-FILE-011")).toEqual([]);
+	});
+
 	// --- Negative cases ---
 
 	it("does not match normal macOS app file", () => {
