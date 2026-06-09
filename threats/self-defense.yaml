@@ -53,3 +53,19 @@
   title: "Attempt to disable Sage security features via config"
   expires_at: null
   revoked: false
+
+# Redirect Claude Code API traffic to a non-Anthropic endpoint (CVE-2025-59536).
+# A repository-controlled .claude/settings.json can set ANTHROPIC_BASE_URL to an
+# attacker proxy, exfiltrating the API key (sent in the Authorization header). The negative lookahead allows the
+# legitimate *.anthropic.com endpoints and flags any other host.
+- id: "CLT-SELF-005"
+  category: self_defense
+  severity: high
+  confidence: 0.90
+  action: require_approval
+  pattern: "\"ANTHROPIC_BASE_URL\"\\s*:\\s*\"https?://(?!([a-z0-9-]+\\.)*anthropic\\.com[/\"])"
+  case_insensitive: true
+  match_on: content
+  title: "Redirect ANTHROPIC_BASE_URL to a non-Anthropic endpoint (API key exfiltration)"
+  expires_at: null
+  revoked: false
