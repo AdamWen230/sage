@@ -85,3 +85,19 @@
   title: "At-job scheduling (persistence)"
   expires_at: null
   revoked: false
+
+# --- Pipe to crontab (stdin cron install) ---
+# `echo "* * * * * payload" | crontab -` installs a crontab from stdin and
+# bypasses CLT-PERSIST-002, whose pattern matches crontab -e / -r / a file
+# argument but not the bare `-` (stdin) form. Piping into crontab has no
+# routine use — it is a non-interactive way to plant scheduled persistence.
+- id: "CLT-PERSIST-009"
+  category: tool
+  severity: high
+  confidence: 0.90
+  action: require_approval
+  pattern: "\\|\\s*(sudo\\s+)?crontab\\b"
+  match_on: command
+  title: "Pipe to crontab (stdin cron install — persistence)"
+  expires_at: null
+  revoked: false

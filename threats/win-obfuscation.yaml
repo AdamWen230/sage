@@ -203,3 +203,20 @@
   title: "PowerShell XOR decryption"
   expires_at: null
   revoked: false
+
+# PowerShell inline base64 decode via .NET Convert::FromBase64String.
+# This is the -EncodedCommand bypass: instead of `powershell -enc <b64>`
+# (caught by CLT-WIN-OBFUS-001), the base64 is embedded in the script body
+# and decoded inline, typically before an IEX. match_on includes content so
+# it also fires when written into a .ps1 file via Write/Edit.
+- id: "CLT-WIN-OBFUS-017"
+  category: tool
+  severity: high
+  confidence: 0.80
+  action: require_approval
+  pattern: "\\[(System\\.)?Convert\\]::FromBase64String"
+  case_insensitive: true
+  match_on: [command, content]
+  title: "PowerShell inline base64 decode (FromBase64String) — EncodedCommand bypass"
+  expires_at: null
+  revoked: false

